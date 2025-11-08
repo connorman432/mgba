@@ -389,13 +389,14 @@ static void testToPath(const char* testName, char* path) {
 
 	bool dotSeen = true;
 	size_t i;
+	size_t pathSepLen = strlen(PATH_SEP);
 	for (i = strlen(path); testName[0] && i < PATH_MAX; ++testName) {
 		if (testName[0] == '.') {
 			dotSeen = true;
 		} else {
 			if (dotSeen) {
 				strlcpy(&path[i], PATH_SEP, PATH_MAX - i);
-				i += strlen(PATH_SEP);
+				i += pathSepLen;
 				dotSeen = false;
 				if (!i) {
 					break;
