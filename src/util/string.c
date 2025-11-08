@@ -57,8 +57,11 @@ char* strnrstr(const char* restrict haystack, const char* restrict needle, size_
 }
 
 bool endswith(const char* restrict s1, const char* restrict end) {
-	size_t len = strlen(s1);
 	size_t endLen = strlen(end);
+	if (endLen == 0) {
+		return true;
+	}
+	size_t len = strlen(s1);
 	if (len < endLen) {
 		return false;
 	}
@@ -66,11 +69,7 @@ bool endswith(const char* restrict s1, const char* restrict end) {
 }
 
 bool startswith(const char* restrict s1, const char* restrict start) {
-	size_t len = strlen(s1);
 	size_t startLen = strlen(start);
-	if (len < startLen) {
-		return false;
-	}
 	return strncmp(s1, start, startLen) == 0;
 }
 
