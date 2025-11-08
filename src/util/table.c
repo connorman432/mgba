@@ -296,11 +296,12 @@ void HashTableDeinit(struct Table* table) {
 }
 
 void* HashTableLookup(const struct Table* table, const char* key) {
+	size_t keylen = strlen(key);
 	uint32_t hash;
 	if (table->fn.hash) {
-		hash = table->fn.hash(key, strlen(key), table->seed);
+		hash = table->fn.hash(key, keylen, table->seed);
 	} else {
-		hash = hash32(key, strlen(key), table->seed);
+		hash = hash32(key, keylen, table->seed);
 	}
 	const struct TableList* list = _getConstList(table, hash);
 	TABLE_LOOKUP_START(HASH_TABLE_STRNCMP_COMPARATOR, list) {
@@ -333,19 +334,20 @@ void* HashTableLookupCustom(const struct Table* table, void* key) {
 }
 
 void HashTableInsert(struct Table* table, const char* key, void* value) {
+	size_t keylen = strlen(key);
 	uint32_t hash;
 	if (table->fn.hash) {
-		hash = table->fn.hash(key, strlen(key), table->seed);
+		hash = table->fn.hash(key, keylen, table->seed);
 	} else {
-		hash = hash32(key, strlen(key), table->seed);
+		hash = hash32(key, keylen, table->seed);
 	}
 	struct TableList* list = _getList(table, hash);
 	if (table->size >= table->tableSize * REBALANCE_THRESHOLD) {
 		_rebalance(table);
 		if (table->fn.hash) {
-			hash = table->fn.hash(key, strlen(key), table->seed);
+			hash = table->fn.hash(key, keylen, table->seed);
 		} else {
-			hash = hash32(key, strlen(key), table->seed);
+			hash = hash32(key, keylen, table->seed);
 		}
 		list = _getList(table, hash);
 	}
@@ -361,7 +363,7 @@ void HashTableInsert(struct Table* table, const char* key, void* value) {
 	list = _resizeAsNeeded(table, list, hash);
 	list->list[list->nEntries].key = hash;
 	list->list[list->nEntries].stringKey = strdup(key);
-	list->list[list->nEntries].keylen = strlen(key);
+	list->list[list->nEntries].keylen = keylen;
 	list->list[list->nEntries].value = value;
 	++list->nEntries;
 	++table->size;
@@ -465,12 +467,13 @@ void HashTableInsertBinaryMoveKey(struct Table* table, void* key, size_t keylen,
 }
 
 void HashTableRemove(struct Table* table, const char* key) {
+	size_t keylen = strlen(key);
 	uint32_t hash;
 
 	if (table->fn.hash) {
-		hash = table->fn.hash(key, strlen(key), table->seed);
+		hash = table->fn.hash(key, keylen, table->seed);
 	} else {
-		hash = hash32(key, strlen(key), table->seed);
+		hash = hash32(key, keylen, table->seed);
 	}
 	struct TableList* list = _getList(table, hash);
 	TABLE_LOOKUP_START(HASH_TABLE_STRNCMP_COMPARATOR, list) {
