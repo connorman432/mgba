@@ -9,10 +9,11 @@
 
 #ifndef HAVE_STRNDUP
 char* strndup(const char* start, size_t len) {
-	// This is suboptimal, but anything recent should have strndup
 	char* out = malloc((len + 1) * sizeof(char));
-	strncpy(out, start, len);
-	out[len] = '\0';
+	if (out) {
+		memcpy(out, start, len);
+		out[len] = '\0';
+	}
 	return out;
 }
 #endif
@@ -21,8 +22,9 @@ char* strndup(const char* start, size_t len) {
 char* strdup(const char* str) {
 	size_t len = strlen(str);
 	char* out = malloc(len + 1);
-	strncpy(out, str, len);
-	out[len] = '\0';
+	if (out) {
+		memcpy(out, str, len + 1);
+	}
 	return out;
 }
 #endif
